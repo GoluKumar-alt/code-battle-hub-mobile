@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { ScreenShell } from '@/components/ScreenShell';
+import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/apiClient';
 import {
   fetchMobileConfig,
@@ -33,6 +34,7 @@ const FEATURE_LABELS: ReadonlyArray<{ key: keyof MobileFeatures; label: string }
 
 export default function HomeScreen() {
   const { colors } = useAppTheme();
+  const { status: authStatus, user } = useAuth();
 
   const {
     data: config,
@@ -80,6 +82,11 @@ export default function HomeScreen() {
           <Text style={[styles.eyebrowText, { color: colors.primary }]}>LEARN · COMPETE · GROW</Text>
         </View>
         <Text style={[styles.heroTitle, { color: colors.text }]}>Code Battle Hub</Text>
+        {authStatus === 'authenticated' && user ? (
+          <Text style={[styles.greetingText, { color: colors.primary }]}>
+            Welcome back, {user.username ? `@${user.username}` : user.email}
+          </Text>
+        ) : null}
         <Text style={[styles.heroSubtitle, { color: colors.textMuted }]}>
           Master real-world engineering through structured courses, live Battle Arena challenges,
           and developer community discussions.
@@ -288,6 +295,9 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     ...typography.display,
+  },
+  greetingText: {
+    ...typography.bodyStrong,
   },
   heroSubtitle: {
     ...typography.body,
