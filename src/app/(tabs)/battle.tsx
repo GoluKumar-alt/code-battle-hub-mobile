@@ -16,6 +16,7 @@ import { ScreenShell } from '@/components/ScreenShell';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/apiClient';
 import { setActiveBattlePayload } from '@/lib/battleSessionCache';
+import { triggerSelectionHaptic } from '@/lib/haptics';
 import {
   BATTLE_MODES_QUERY_KEY,
   BATTLE_PROFILE_QUERY_KEY,
@@ -295,7 +296,10 @@ export default function BattleScreen() {
               key={mode.id}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
-              onPress={() => setSelectedMode(mode.id)}
+              onPress={() => {
+                triggerSelectionHaptic();
+                setSelectedMode(mode.id);
+              }}
               style={({ pressed }) => [
                 styles.modeCard,
                 {

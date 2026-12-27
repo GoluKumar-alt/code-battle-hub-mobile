@@ -23,6 +23,7 @@ import {
   loadDraft,
   saveDraft,
 } from '@/lib/draftStorage';
+import { triggerLightImpact } from '@/lib/haptics';
 import {
   executePlaygroundCode,
   fetchPlaygroundRuntimes,
@@ -124,12 +125,14 @@ export default function PlaygroundScreen() {
 
   const handleCopyCode = async () => {
     await Clipboard.setStringAsync(code);
+    triggerLightImpact();
     showNotice('success', 'Code copied to clipboard.');
   };
 
   const handleCopyOutput = async () => {
     const combined = [result?.stdout, result?.stderr].filter(Boolean).join('\n');
     await Clipboard.setStringAsync(combined);
+    triggerLightImpact();
     showNotice('success', 'Output copied to clipboard.');
   };
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -13,6 +14,7 @@ import {
 } from 'react-native';
 
 import { ScreenShell } from '@/components/ScreenShell';
+import { env } from '@/config/env';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/apiClient';
 import {
@@ -199,6 +201,51 @@ export default function ProfileScreen() {
     );
   }
 
+  const openExternalUrl = (path: string) => {
+    void WebBrowser.openBrowserAsync(`${env.apiBaseUrl}${path}`);
+  };
+
+  const aboutCard = (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+        },
+      ]}
+    >
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>About Code Battle Hub</Text>
+      <Text style={[styles.caption, { color: colors.textMuted }]}>
+        Version {appVersion} · Build for Android &amp; iOS
+      </Text>
+      <View style={styles.legalLinks}>
+        {[
+          { label: 'Privacy & DPDP Notice', path: '/legal/grievance' },
+          { label: 'Grievance Redressal & Legal', path: '/legal/grievance' },
+          { label: 'Open Web Platform', path: '/' },
+        ].map((link) => (
+          <Pressable
+            key={link.label}
+            accessibilityRole="link"
+            onPress={() => openExternalUrl(link.path)}
+            style={({ pressed }) => [
+              styles.legalRow,
+              {
+                backgroundColor: colors.surfaceElevated,
+                borderColor: colors.border,
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
+          >
+            <Text style={[styles.legalLabel, { color: colors.text }]}>{link.label}</Text>
+            <Text style={[styles.refreshLink, { color: colors.primary }]}>Open →</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+
   if (!isAuthenticated || !user) {
     return (
       <ScreenShell>
@@ -283,10 +330,9 @@ export default function ProfileScreen() {
               </View>
             ))}
           </View>
-          <Text style={[styles.versionText, { color: colors.textSubtle }]}>
-            Code Battle Hub v{appVersion}
-          </Text>
         </View>
+
+        {aboutCard}
       </ScreenShell>
     );
   }
@@ -601,6 +647,8 @@ export default function ProfileScreen() {
           Code Battle Hub v{appVersion} · Pull down to refresh
         </Text>
       </View>
+
+      {aboutCard}
     </ScreenShell>
   );
 }
@@ -838,5 +886,21 @@ const styles = StyleSheet.create({
   versionText: {
     ...typography.caption,
     textAlign: 'center',
+  },
+  legalLinks: {
+    gap: spacing.sm,
+  },
+  legalRow: {
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  legalLabel: {
+    ...typography.bodyStrong,
+    fontSize: 14,
   },
 });

@@ -15,6 +15,7 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { ScreenShell } from '@/components/ScreenShell';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/apiClient';
+import { triggerSuccessHaptic, triggerWarningHaptic } from '@/lib/haptics';
 import { parseLessonHtmlToBlocks } from '@/lib/lessonContentParser';
 import { LEADERBOARD_QUERY_KEY } from '@/services/leaderboardService';
 import {
@@ -72,6 +73,7 @@ export default function LessonReaderScreen() {
           ? `Lesson complete! +${result.xpAwarded} XP earned.`
           : 'Lesson marked complete.'
       );
+      triggerSuccessHaptic();
     },
     onError: (error) => {
       const msg =
@@ -91,6 +93,11 @@ export default function LessonReaderScreen() {
           queryClient.invalidateQueries({ queryKey: LESSON_DETAIL_KEY(courseSlug, currentLessonSlug) }),
           refreshUser(),
         ]);
+      }
+      if (result.passed) {
+        triggerSuccessHaptic();
+      } else {
+        triggerWarningHaptic();
       }
       showNotice(
         result.passed ? 'success' : 'info',

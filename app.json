@@ -9,10 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.codebattlehub.app",
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true
     },
     "android": {
       "package": "com.codebattlehub.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0B1120",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -31,9 +32,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B1120",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160,
+          "backgroundColor": "#F5F7FB",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#0B1120"
+          }
         }
       ]
     ],

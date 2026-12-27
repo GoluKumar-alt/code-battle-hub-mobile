@@ -30,6 +30,11 @@ import {
   saveDraft,
 } from '@/lib/draftStorage';
 import {
+  triggerErrorHaptic,
+  triggerSuccessHaptic,
+  triggerWarningHaptic,
+} from '@/lib/haptics';
+import {
   BATTLE_PROFILE_QUERY_KEY,
   execCtfLabCommand,
   finishSession,
@@ -310,6 +315,11 @@ function StandardSessionRunner({
       });
       setSubmitResult(res);
       setStreak((prev) => (res.correct ? prev + 1 : 0));
+      if (res.correct) {
+        triggerSuccessHaptic();
+      } else if (!res.skipped) {
+        triggerWarningHaptic();
+      }
       if (res.correct && draftKey) {
         await clearDraft(draftKey);
       }
@@ -1051,6 +1061,7 @@ function CtfLabRunner({
       const res = await submitCtfLabFlag(data.instanceId, flag.trim());
       setFlagResult(res);
       if (res.verdict === 'FLAG_OK') {
+        triggerSuccessHaptic();
         showNotice(
           'success',
           res.awardedPoints > 0
@@ -1059,6 +1070,7 @@ function CtfLabRunner({
         );
         await onComplete();
       } else {
+        triggerErrorHaptic();
         showNotice('error', res.message || 'Incorrect flag. Keep investigating.');
       }
     } catch (error) {

@@ -177,7 +177,7 @@ export default function HomeScreen() {
           <View style={styles.loadingState}>
             <ActivityIndicator size="small" color={colors.primary} />
             <Text style={[styles.mutedBody, { color: colors.textMuted }]}>
-              Checking Code Battle Hub services…
+              Connecting to Code Battle Hub (initial wake-up may take a few seconds)…
             </Text>
           </View>
         ) : isError ? (

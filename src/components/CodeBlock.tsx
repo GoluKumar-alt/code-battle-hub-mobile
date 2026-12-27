@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '@/context/AuthContext';
+import { triggerLightImpact } from '@/lib/haptics';
 import { radii, spacing, typography } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
@@ -19,6 +20,7 @@ export function CodeBlock({ code, language }: CodeBlockProps) {
   const handleCopy = async () => {
     try {
       await Clipboard.setStringAsync(code);
+      triggerLightImpact();
       setCopied(true);
       showNotice('success', 'Code copied to clipboard.');
       setTimeout(() => setCopied(false), 1800);
