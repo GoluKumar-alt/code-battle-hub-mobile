@@ -13,6 +13,7 @@ import {
 import { ScreenShell } from '@/components/ScreenShell';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/apiClient';
+import { CATALOG_QUERY_KEY, fetchLearningCatalog } from '@/services/learningService';
 import {
   fetchMobileConfig,
   MOBILE_CONFIG_QUERY_KEY,
@@ -48,6 +49,13 @@ export default function HomeScreen() {
     queryFn: fetchMobileConfig,
   });
 
+  const catalogQuery = useQuery({
+    queryKey: CATALOG_QUERY_KEY,
+    queryFn: fetchLearningCatalog,
+    staleTime: 5 * 60_000,
+  });
+
+  const totalCourses = catalogQuery.data?.totalCourses ?? 121;
   const errorMessage =
     error instanceof ApiClientError
       ? error.message
@@ -59,9 +67,10 @@ export default function HomeScreen() {
     <ScreenShell
       refreshControl={
         <RefreshControl
-          refreshing={isRefetching}
+          refreshing={isRefetching || catalogQuery.isRefetching}
           onRefresh={() => {
             void refetch();
+            void catalogQuery.refetch();
           }}
           tintColor={colors.primary}
           colors={[colors.primary]}
@@ -91,6 +100,26 @@ export default function HomeScreen() {
           Master real-world engineering through structured courses, live Battle Arena challenges,
           and developer community discussions.
         </Text>
+
+        {/* Compact Live Stats Strip */}
+        <View style={styles.statsStrip}>
+          <View style={[styles.statPill, { backgroundColor: colors.surfaceElevated }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>{totalCourses}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSubtle }]}>Courses</Text>
+          </View>
+          <View style={[styles.statPill, { backgroundColor: colors.surfaceElevated }]}>
+            <Text style={[styles.statValue, { color: colors.text }]}>4</Text>
+            <Text style={[styles.statLabel, { color: colors.textSubtle }]}>Battle Modes</Text>
+          </View>
+          <View style={[styles.statPill, { backgroundColor: colors.surfaceElevated }]}>
+            <Text style={[styles.statValue, { color: colors.primary }]}>
+              {authStatus === 'authenticated' && user ? user.score.toLocaleString() : '—'}
+            </Text>
+            <Text style={[styles.statLabel, { color: colors.textSubtle }]}>
+              {authStatus === 'authenticated' ? 'Your XP' : 'Sign In for XP'}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {/* Live Backend Status Card */}
@@ -246,7 +275,7 @@ export default function HomeScreen() {
           <View style={[styles.quickAccent, { backgroundColor: colors.primary }]} />
           <Text style={[styles.quickTitle, { color: colors.text }]}>Learn</Text>
           <Text style={[styles.quickDesc, { color: colors.textMuted }]}>
-            Structured courses, guided tracks, and study books.
+            {totalCourses} structured courses, interactive lessons, quizzes, and study PDFs.
           </Text>
           <Text style={[styles.quickAction, { color: colors.primary }]}>Explore Courses →</Text>
         </Pressable>
@@ -270,6 +299,32 @@ export default function HomeScreen() {
             4 competitive Arena modes including CTF and puzzles.
           </Text>
           <Text style={[styles.quickAction, { color: colors.accentPurple }]}>Enter Arena →</Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open Community and Leaderboard"
+          onPress={() =>
+            router.push({
+              pathname: '/community',
+              params: { tab: 'leaderboard' },
+            })
+          }
+          style={({ pressed }) => [
+            styles.quickCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
+        >
+          <View style={[styles.quickAccent, { backgroundColor: colors.success }]} />
+          <Text style={[styles.quickTitle, { color: colors.text }]}>Leaderboard &amp; Community</Text>
+          <Text style={[styles.quickDesc, { color: colors.textMuted }]}>
+            Global developer rankings, discussions, write-ups, and study tips.
+          </Text>
+          <Text style={[styles.quickAction, { color: colors.success }]}>View Rankings →</Text>
         </Pressable>
       </View>
     </ScreenShell>
@@ -301,6 +356,27 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     ...typography.body,
+  },
+  statsStrip: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  statPill: {
+    flex: 1,
+    borderRadius: radii.md,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+    gap: 2,
+  },
+  statValue: {
+    ...typography.subtitle,
+  },
+  statLabel: {
+    ...typography.caption,
+    fontSize: 11,
+    textAlign: 'center',
   },
   card: {
     borderWidth: 1,

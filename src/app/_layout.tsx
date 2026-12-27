@@ -52,6 +52,43 @@ export default function RootLayout() {
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="(auth)" options={{ presentation: 'card' }} />
+                <Stack.Screen
+                  name="course/[slug]"
+                  options={{
+                    headerShown: true,
+                    title: 'Course',
+                    headerStyle: { backgroundColor: palette.surface },
+                    headerTintColor: palette.text,
+                  }}
+                />
+                <Stack.Screen
+                  name="course/[slug]/[lessonSlug]"
+                  options={{
+                    headerShown: true,
+                    title: 'Lesson',
+                    headerStyle: { backgroundColor: palette.surface },
+                    headerTintColor: palette.text,
+                  }}
+                />
+                <Stack.Screen
+                  name="community/[id]"
+                  options={{
+                    headerShown: true,
+                    title: 'Discussion',
+                    headerStyle: { backgroundColor: palette.surface },
+                    headerTintColor: palette.text,
+                  }}
+                />
+                <Stack.Screen
+                  name="community/new"
+                  options={{
+                    headerShown: true,
+                    title: 'New Post',
+                    presentation: 'modal',
+                    headerStyle: { backgroundColor: palette.surface },
+                    headerTintColor: palette.text,
+                  }}
+                />
               </Stack>
               <NoticeBanner />
             </ThemeProvider>
