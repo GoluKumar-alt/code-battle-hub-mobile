@@ -105,8 +105,7 @@ export default function LoginScreen() {
               </View>
               <Text style={[styles.title, { color: colors.text }]}>Welcome Back</Text>
               <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-                Sign in with your username or email to sync your progress, Battle Arena records, and
-                Active Devices.
+                Sign in with your username or email to continue learning and competing.
               </Text>
 
               {formError ? (

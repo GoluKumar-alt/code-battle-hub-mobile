@@ -152,7 +152,7 @@ export default function ProfileScreen() {
   const confirmRevokeOthers = () => {
     Alert.alert(
       'Log Out Other Devices',
-      'This revokes all other active Web and App sessions for your account. Your current access token remains valid until it expires, after which you may need to sign in again.',
+      'This signs out all other Web and App sessions. You may need to sign in again later.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -194,7 +194,7 @@ export default function ProfileScreen() {
         >
           <ActivityIndicator size="small" color={colors.primary} />
           <Text style={[styles.body, { color: colors.textMuted }]}>
-            Restoring your secure session…
+            Loading your profile…
           </Text>
         </View>
       </ScreenShell>
@@ -266,8 +266,7 @@ export default function ProfileScreen() {
           </View>
           <Text style={[styles.title, { color: colors.text }]}>Code Battle Hub Account</Text>
           <Text style={[styles.body, { color: colors.textMuted }]}>
-            Sign in to sync your courses, Battle Arena score, two-factor protection, and Active
-            Devices across web and app.
+            Sign in to sync your courses, Battle Arena score, and progress across web and app.
           </Text>
 
           <View style={styles.ctaGroup}>
@@ -305,30 +304,6 @@ export default function ProfileScreen() {
                 Create Account
               </Text>
             </Pressable>
-          </View>
-        </View>
-
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-            },
-          ]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Account Security</Text>
-          <View style={styles.list}>
-            {[
-              'Hardware-encrypted tokens stored in device SecureStore',
-              'Two-Factor Authentication (TOTP & backup recovery codes)',
-              'Active Devices session monitoring and instant revocation',
-            ].map((item) => (
-              <View key={item} style={styles.listItem}>
-                <View style={[styles.bullet, { backgroundColor: colors.success }]} />
-                <Text style={[styles.listText, { color: colors.textMuted }]}>{item}</Text>
-              </View>
-            ))}
           </View>
         </View>
 
@@ -730,24 +705,6 @@ const styles = StyleSheet.create({
   },
   refreshLink: {
     ...typography.label,
-  },
-  list: {
-    gap: spacing.sm,
-  },
-  listItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  bullet: {
-    width: 6,
-    height: 6,
-    borderRadius: radii.pill,
-    marginTop: 8,
-  },
-  listText: {
-    ...typography.body,
-    flex: 1,
   },
   identityRow: {
     flexDirection: 'row',
