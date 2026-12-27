@@ -326,6 +326,27 @@ export default function HomeScreen() {
           </Text>
           <Text style={[styles.quickAction, { color: colors.success }]}>View Rankings →</Text>
         </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open Code Playground"
+          onPress={() => router.push('/playground')}
+          style={({ pressed }) => [
+            styles.quickCard,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
+        >
+          <View style={[styles.quickAccent, { backgroundColor: colors.accentTeal }]} />
+          <Text style={[styles.quickTitle, { color: colors.text }]}>Code Playground</Text>
+          <Text style={[styles.quickDesc, { color: colors.textMuted }]}>
+            Run Python, JavaScript, TypeScript, C++, Java, Go, Rust, SQL, and more with autosaved drafts.
+          </Text>
+          <Text style={[styles.quickAction, { color: colors.accentTeal }]}>Open Playground →</Text>
+        </Pressable>
       </View>
     </ScreenShell>
   );

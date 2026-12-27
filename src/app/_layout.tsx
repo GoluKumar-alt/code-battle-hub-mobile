@@ -89,6 +89,24 @@ export default function RootLayout() {
                     headerTintColor: palette.text,
                   }}
                 />
+                <Stack.Screen
+                  name="battle/session"
+                  options={{
+                    headerShown: true,
+                    title: 'Battle Arena',
+                    headerStyle: { backgroundColor: palette.surface },
+                    headerTintColor: palette.text,
+                  }}
+                />
+                <Stack.Screen
+                  name="playground"
+                  options={{
+                    headerShown: true,
+                    title: 'Code Playground',
+                    headerStyle: { backgroundColor: palette.surface },
+                    headerTintColor: palette.text,
+                  }}
+                />
               </Stack>
               <NoticeBanner />
             </ThemeProvider>
