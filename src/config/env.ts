@@ -24,18 +24,21 @@ const apiBaseUrlSchema = z
 
 const envSchema = z.object({
   apiBaseUrl: apiBaseUrlSchema,
+  googleWebClientId: z.string().trim(),
 });
 
 // Literal property access is required so Metro statically inlines EXPO_PUBLIC_* variables.
 const rawApiBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL ?? '';
+const rawGoogleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 
 const parsedEnv = envSchema.safeParse({
   apiBaseUrl: rawApiBaseUrl,
+  googleWebClientId: rawGoogleWebClientId,
 });
 
 if (!parsedEnv.success) {
   throw new Error(
-    `Invalid mobile environment configuration: ${parsedEnv.error.issues
+    `Invalid app environment configuration: ${parsedEnv.error.issues
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
       .join('; ')}`
   );
@@ -43,6 +46,7 @@ if (!parsedEnv.success) {
 
 export const env = Object.freeze({
   apiBaseUrl: parsedEnv.data.apiBaseUrl,
+  googleWebClientId: parsedEnv.data.googleWebClientId,
 });
 
 export type AppEnv = typeof env;

@@ -16,20 +16,43 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/apiClient';
-import { loginFormSchema } from '@/services/authService';
+import { loginFormSchema, mapGoogleAuthError } from '@/services/authService';
 import { radii, spacing, typography } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
 export default function LoginScreen() {
   const { colors } = useAppTheme();
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ identifier?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
+
+  const busy = submitting || googleSubmitting;
+
+  const handleGoogleSignIn = async () => {
+    setFormError(null);
+    setGoogleSubmitting(true);
+    try {
+      const result = await signInWithGoogle();
+      if (result.status === 'cancelled') {
+        return;
+      }
+      if (result.status === 'requires_2fa') {
+        router.push('/(auth)/verify-2fa');
+        return;
+      }
+      router.replace('/(tabs)/profile');
+    } catch (error) {
+      setFormError(mapGoogleAuthError(error));
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  };
 
   const handleSubmit = async () => {
     setFormError(null);
@@ -140,7 +163,7 @@ export default function LoginScreen() {
                   autoComplete="username"
                   textContentType="username"
                   returnKeyType="next"
-                  editable={!submitting}
+                  editable={!busy}
                   style={[
                     styles.input,
                     {
@@ -187,7 +210,7 @@ export default function LoginScreen() {
                     onSubmitEditing={() => {
                       void handleSubmit();
                     }}
-                    editable={!submitting}
+                    editable={!busy}
                     style={[styles.passwordInput, { color: colors.text }]}
                   />
                   <Pressable
@@ -212,7 +235,7 @@ export default function LoginScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Sign in to Code Battle Hub"
-                disabled={submitting}
+                disabled={busy}
                 onPress={() => {
                   void handleSubmit();
                 }}
@@ -220,7 +243,7 @@ export default function LoginScreen() {
                   styles.submitButton,
                   {
                     backgroundColor: colors.primary,
-                    opacity: submitting ? 0.7 : pressed ? 0.85 : 1,
+                    opacity: busy ? 0.7 : pressed ? 0.85 : 1,
                   },
                 ]}
               >
@@ -230,6 +253,42 @@ export default function LoginScreen() {
                   <Text style={[styles.submitButtonText, { color: colors.primaryText }]}>
                     Sign In
                   </Text>
+                )}
+              </Pressable>
+
+              <View style={styles.dividerRow}>
+                <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+                <Text style={[styles.dividerText, { color: colors.textSubtle }]}>OR</Text>
+                <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+              </View>
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Continue with Google"
+                disabled={busy}
+                onPress={() => {
+                  void handleGoogleSignIn();
+                }}
+                style={({ pressed }) => [
+                  styles.oauthButton,
+                  {
+                    backgroundColor: colors.surfaceElevated,
+                    borderColor: colors.border,
+                    opacity: busy ? 0.7 : pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                {googleSubmitting ? (
+                  <ActivityIndicator size="small" color={colors.text} />
+                ) : (
+                  <View style={styles.oauthContent}>
+                    <View style={[styles.googleBadge, { backgroundColor: '#FFFFFF', borderColor: colors.border }]}>
+                      <Text style={styles.googleGlyph}>G</Text>
+                    </View>
+                    <Text style={[styles.oauthButtonText, { color: colors.text }]}>
+                      Continue with Google
+                    </Text>
+                  </View>
                 )}
               </Pressable>
 
@@ -347,6 +406,48 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   submitButtonText: {
+    ...typography.bodyStrong,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    ...typography.label,
+    fontSize: 11,
+  },
+  oauthButton: {
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+  },
+  oauthContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  googleBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  googleGlyph: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#4285F4',
+  },
+  oauthButtonText: {
     ...typography.bodyStrong,
   },
   footerRow: {

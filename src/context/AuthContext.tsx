@@ -11,9 +11,11 @@ import React, {
 } from 'react';
 
 import { ApiClientError, setOnUnauthorized } from '@/lib/apiClient';
+import { signInWithGoogleNative, signOutGoogleNativeQuietly } from '@/lib/googleAuth';
 import { clearTokens, getTokens, setTokens } from '@/lib/secureStorage';
 import {
   fetchMobileMe,
+  loginWithGoogleIdToken,
   loginWithPassword,
   logoutMobileSession,
   signupAccount,
@@ -41,12 +43,17 @@ export type SignInResult =
   | { status: 'authenticated'; user: AuthUser }
   | { status: 'requires_2fa' };
 
+export type GoogleSignInResult =
+  | SignInResult
+  | { status: 'cancelled' };
+
 interface AuthContextValue {
   status: AuthStatus;
   user: AuthUser | null;
   pendingTwoFactor: PendingTwoFactorChallenge | null;
   notice: AuthNotice | null;
   signIn: (identifier: string, password: string) => Promise<SignInResult>;
+  signInWithGoogle: () => Promise<GoogleSignInResult>;
   verifyTwoFactor: (
     code: string,
     isRecoveryCode: boolean
@@ -195,6 +202,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [clearAuthCaches, showNotice]
   );
 
+  const signInWithGoogle = useCallback(async (): Promise<GoogleSignInResult> => {
+    const nativeResult = await signInWithGoogleNative();
+    if (nativeResult.status === 'cancelled') {
+      return { status: 'cancelled' };
+    }
+
+    const response = await loginWithGoogleIdToken(nativeResult.idToken);
+
+    if ('requires2FA' in response) {
+      setPendingTwoFactor({
+        challengeToken: response.challengeToken,
+        expiresAtMs: Date.now() + response.expiresInSec * 1000,
+        identifier: 'your Google account',
+      });
+      return { status: 'requires_2fa' };
+    }
+
+    await setTokens({
+      accessToken: response.accessToken,
+      refreshToken: response.refreshToken,
+    });
+    clearAuthCaches();
+    setPendingTwoFactor(null);
+    setUser(response.user);
+    setStatus('authenticated');
+    const displayName = response.user.username ? `@${response.user.username}` : response.user.email;
+    showNotice('success', `Signed in as ${displayName}.`);
+    return { status: 'authenticated', user: response.user };
+  }, [clearAuthCaches, showNotice]);
+
   const verifyTwoFactor = useCallback(
     async (code: string, isRecoveryCode: boolean) => {
       if (!pendingTwoFactor) {
@@ -260,6 +297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         // Always complete local logout even if the server revocation call fails.
       } finally {
+        await signOutGoogleNativeQuietly();
         await resetToSignedOut();
         showNotice('info', reason || 'You have been signed out.');
       }
@@ -287,6 +325,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pendingTwoFactor,
       notice,
       signIn,
+      signInWithGoogle,
       verifyTwoFactor,
       clearPendingTwoFactor,
       signUp,
@@ -301,6 +340,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pendingTwoFactor,
       notice,
       signIn,
+      signInWithGoogle,
       verifyTwoFactor,
       clearPendingTwoFactor,
       signUp,

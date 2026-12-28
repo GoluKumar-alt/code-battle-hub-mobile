@@ -17,7 +17,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://code-battle-hub.onrender.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://code-battle-hub.onrender.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "51050642885-c4378ml4bkqddpgft9uisb14b64gdoae.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -26,7 +27,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://code-battle-hub.onrender.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://code-battle-hub.onrender.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "51050642885-c4378ml4bkqddpgft9uisb14b64gdoae.apps.googleusercontent.com"
       }
     }
   },

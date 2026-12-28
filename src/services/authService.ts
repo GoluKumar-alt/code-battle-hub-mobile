@@ -143,6 +143,41 @@ export async function loginWithPassword(input: {
   return parseOrThrow(loginResponseSchema, raw, 'INVALID_LOGIN_SCHEMA');
 }
 
+export function mapGoogleAuthError(error: unknown): string {
+  if (error instanceof ApiClientError) {
+    switch (error.code) {
+      case 'EMAIL_UNVERIFIED':
+        return 'Your Google email address must be verified before signing in.';
+      case 'GOOGLE_ACCOUNT_MISMATCH':
+        return 'This email is already linked to a different Google account. Please sign in with that account or your password.';
+      case 'GOOGLE_AUTH_UNAVAILABLE':
+        return 'Google Sign-In is temporarily unavailable on the server. Please use email sign-in.';
+      case 'INVALID_GOOGLE_TOKEN':
+        return 'Your Google sign-in token expired or was rejected. Please try again.';
+      case 'INVALID_INPUT':
+        return 'Google Sign-In request was incomplete. Please try again.';
+      default:
+        return error.message;
+    }
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return 'Unable to sign in with Google right now. Please try again.';
+}
+
+export async function loginWithGoogleIdToken(idToken: string): Promise<LoginResponse> {
+  const raw = await apiClient.post<unknown>(
+    '/api/mobile/auth/google',
+    { idToken },
+    {
+      skipAuth: true,
+      skipAuthRefresh: true,
+    }
+  );
+  return parseOrThrow(loginResponseSchema, raw, 'INVALID_GOOGLE_LOGIN_SCHEMA');
+}
+
 export async function verifyTwoFactorCode(input: {
   challengeToken: string;
   code: string;
