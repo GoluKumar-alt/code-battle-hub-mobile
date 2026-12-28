@@ -6,7 +6,7 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const REFRESH_ENDPOINT = '/api/mobile/auth/refresh';
 // Internal HTTP identifier strictly for backend botGuard & Active Devices parsing.
 // Never display this string as the app name in UI.
-const INTERNAL_USER_AGENT = 'CodeBattleHub-Mobile/1.0.0';
+const INTERNAL_USER_AGENT = 'CodeBattleHub-App';
 
 export interface MobileApiEnvelope<T> {
   ok: boolean;
